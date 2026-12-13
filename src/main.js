@@ -1,5 +1,4 @@
 import '@fontsource-variable/saira/wdth.css';
-import '@fontsource-variable/fraunces/wght-italic.css';
 import './styles/base.css';
 import './styles/top.css';
 import './styles/middle.css';
@@ -10,17 +9,18 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
 import { reducedMotion, isTouch } from './modules/env.js';
-import { splitStretch, revealHeadings } from './modules/stretch.js';
+import { revealHeadings } from './modules/reveal.js';
 import { runPreloader } from './modules/preloader.js';
 import { initHeader } from './modules/header.js';
 import { initHero, introHero } from './modules/hero.js';
+import { initLineup } from './modules/lineup.js';
 import { initConfigurator } from './modules/configurator.js';
-import { initHeritage } from './modules/heritage.js';
+import { initGallery } from './modules/gallery.js';
 import { initBand } from './modules/band.js';
 import { initDoors } from './modules/doors.js';
-import { initAnatomy } from './modules/anatomy.js';
+import { initEngineering } from './modules/engineering.js';
 import { initThump } from './modules/thump.js';
-import { initRides } from './modules/rides.js';
+import { initReels } from './modules/reels.js';
 import { initOwn } from './modules/own.js';
 import { initFooter } from './modules/footer.js';
 
@@ -36,6 +36,7 @@ if (!reducedMotion && !isTouch) {
   gsap.ticker.lagSmoothing(0);
   lenis.stop();
 }
+window.__lenis = lenis;
 
 export function scrollToId(id) {
   const el = document.getElementById(id);
@@ -57,18 +58,11 @@ document.addEventListener('click', (e) => {
   history.replaceState(null, '', '#' + id);
 });
 
-splitStretch();
-initHeader();
-initHero();
-initConfigurator();
-initHeritage();
-initBand(() => lenis);
-initDoors();
-initAnatomy();
-initThump();
-initRides();
-initOwn();
-initFooter();
+// Each section starts on its own, so one failure cannot blank the rest of the page.
+const inits = [initHeader, initHero, initConfigurator, initLineup, initGallery, () => initBand(() => lenis), initDoors, initEngineering, initThump, initReels, initOwn, initFooter];
+inits.forEach((fn) => {
+  try { fn(); } catch (err) { console.error(err); }
+});
 
 runPreloader().then(() => {
   document.body.classList.remove('is-loading');

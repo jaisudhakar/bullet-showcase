@@ -6,16 +6,18 @@ import { setTrim } from './configurator.js';
 /** Three leaning doors, one per trim. Opening a door stretches its name and brings out the bike. */
 export function initDoors() {
   const wrap = $('[data-doors]');
-  wrap.innerHTML = TRIMS.map((t, i) => {
+  // The top trim stands in the middle, with its door open.
+  const order = ['military', 'black-gold', 'standard'].map((id) => TRIMS.find((t) => t.id === id));
+  wrap.innerHTML = order.map((t, i) => {
     const f = FINISHES.find((x) => x.id === t.finish);
     return `
-    <article class="door${i === 2 ? ' is-open' : ''}" data-door="${t.id}">
-      <button class="door__btn" type="button" aria-expanded="${i === 2}" aria-controls="door-${t.id}">
+    <article class="door${i === 1 ? ' is-open' : ''}" data-door="${t.id}">
+      <button class="door__btn" type="button" aria-expanded="${i === 1}" aria-controls="door-${t.id}">
         <span class="sr-only">Open ${t.name}</span>
       </button>
       <div class="door__inner">
         <h3 class="door__label">${t.name}</h3>
-        <img class="door__bike" src="${f.src}" alt="Bullet 350 ${t.name}" loading="lazy" />
+        <img class="door__bike" src="${f.lineup}" alt="Bullet 350 ${t.name}" width="1000" height="667" loading="lazy" />
         <div class="door__info" id="door-${t.id}">
           <p>${t.line}</p>
           <p class="door__price">${inr(t.price)}<small>ex-showroom</small></p>

@@ -1,15 +1,16 @@
 // All content for the page lives here, so copy and numbers can change in one place.
 // Prices and specs are indicative: confirm them with the showroom before you publish.
 
+// `also` lists other sections that light up the same link.
 export const NAV = [
   { id: 'home', label: 'Home' },
-  { id: 'bike', label: 'Bike' },
-  { id: 'heritage', label: 'Heritage' },
+  { id: 'bikes', label: 'Bikes', also: ['bike'] },
+  { id: 'gallery', label: 'Gallery' },
   { id: 'trims', label: 'Trims' },
-  { id: 'anatomy', label: 'Anatomy' },
+  { id: 'engineering', label: 'Engineering' },
   { id: 'thump', label: 'Thump' },
-  { id: 'rides', label: 'Rides' },
-  { id: 'own', label: 'Own it' },
+  { id: 'reels', label: 'Reels' },
+  { id: 'own', label: 'Trade' },
   { id: 'contact', label: 'Contact' },
 ];
 
@@ -51,13 +52,14 @@ export const TRIMS = [
   },
 ];
 
-// `hex` paints the swatch; `src` is the photo with that paint.
+// `hex` paints the swatch; `src` is the photo with that paint, `lineup` a smaller cut for the 3D rooms.
+// `trim` is the trim that paint comes on, which sets the price shown with it.
 export const FINISHES = [
-  { id: 'black-gold', name: 'Black & Gold', hex: '#0d0d0d', ring: '#c9a14a', src: 'img/bullet-black-gold.webp' },
-  { id: 'maroon', name: 'Maroon', hex: '#5e0f14', src: 'img/bullet-maroon.webp' },
-  { id: 'signal-red', name: 'Signal Red', hex: '#8f1612', src: 'img/bullet-military-red.webp' },
-  { id: 'forest', name: 'Forest Green', hex: '#1b3d27', src: 'img/bullet-forest.webp' },
-  { id: 'gunmetal', name: 'Gunmetal', hex: '#4a5153', src: 'img/bullet-battleship.webp' },
+  { id: 'signal-red', name: 'Signal Red', hex: '#8f1612', trim: 'military', src: 'img/bullet-military-red.webp', lineup: 'img/lineup-military-red.webp' },
+  { id: 'forest', name: 'Forest Green', hex: '#1b3d27', trim: 'standard', src: 'img/bullet-forest.webp', lineup: 'img/lineup-forest.webp' },
+  { id: 'black-gold', name: 'Black & Gold', hex: '#0d0d0d', ring: '#c9a14a', trim: 'black-gold', src: 'img/bullet-black-gold.webp', lineup: 'img/lineup-black-gold.webp' },
+  { id: 'maroon', name: 'Maroon', hex: '#5e0f14', trim: 'standard', src: 'img/bullet-maroon.webp', lineup: 'img/lineup-maroon.webp' },
+  { id: 'gunmetal', name: 'Gunmetal', hex: '#4a5153', trim: 'military', src: 'img/bullet-battleship.webp', lineup: 'img/lineup-battleship.webp' },
 ];
 
 export const LIGHTS = [
@@ -66,64 +68,56 @@ export const LIGHTS = [
   { id: 'night', name: 'Night' },
 ];
 
-export const HERITAGE = [
+// Rooms of the gallery corridor, in walking order. `bike` is the paint on the plinth.
+export const ROOMS = [
   {
-    year: '1932',
-    title: 'A name is born',
-    text: 'The Enfield works in Redditch, England, shows a new single-cylinder machine and calls it the Bullet.',
-    img: 'img/detail-badge.webp',
+    id: '1932', tab: '1932', poster: '1932', sub: 'A name is born',
+    text: 'The Enfield works in Redditch, England, shows a new single and calls it the Bullet.',
+    photo: 'img/detail-badge.webp', caption: 'The wing badge', bike: 'gunmetal',
   },
   {
-    year: '1955',
-    title: 'Madras',
-    text: 'Enfield India is set up in Madras to build Bullets for the Indian Army. The bike never really leaves.',
-    img: 'img/detail-engine.webp',
+    id: '1955', tab: 'Madras', poster: 'Madras', sub: '1955 · Built here',
+    text: 'Enfield India opens in Madras to build Bullets for the army. The bike never leaves.',
+    photo: 'img/detail-engine.webp', caption: 'The long-stroke single', bike: 'signal-red',
   },
   {
-    year: '1994',
-    title: 'New hands',
-    text: 'The Eicher group takes over, and the company becomes Royal Enfield Motors. The Bullet stays in the line-up.',
-    img: 'img/detail-tank.webp',
+    id: 'road', tab: 'Road', poster: 'Road', sub: 'Every highway, every day',
+    text: 'Coast roads, ghat roads, the commute. The same steady beat at 80 km/h.',
+    photo: 'img/reel-coast.webp', caption: 'ECR at sunrise', bike: 'maroon',
   },
   {
-    year: '2023',
-    title: 'The new thump',
-    text: 'A new Bullet 350 arrives on the J-series engine. Smoother, quieter at the bars, the same beat underneath.',
-    img: 'img/detail-headlight.webp',
-  },
-  {
-    year: 'Now',
-    title: 'Your turn',
-    text: 'Ninety years on, the shape is the same: round lamp, long tank, pinstripes, and one big cylinder.',
-    img: 'img/detail-wheel.webp',
+    id: 'hills', tab: 'Hills', poster: 'Hills', sub: 'Thin air, same thump',
+    text: 'From the Nilgiris to Ladakh, it pulls from low revs and keeps going.',
+    photo: 'img/reel-pass.webp', caption: 'Up to the pass', bike: 'forest',
   },
 ];
 
-// Anatomy hotspots: x and y are shares (0 to 1) of the photo bullet-black-gold.webp.
-export const PARTS = [
-  { id: 'lamp', x: 0.795, y: 0.275, zoom: 2.1, name: 'Headlamp', text: 'Round lamp in a chrome bezel. The face everyone knows.' },
-  { id: 'tank', x: 0.535, y: 0.345, zoom: 1.9, name: 'Tank', text: '13 litres, with pinstripes and the wing badge on each side.' },
-  { id: 'engine', x: 0.52, y: 0.6, zoom: 1.9, name: 'Engine', text: '349 cc single, air-oil cooled. 20.2 hp and 27 Nm, low and early.' },
-  { id: 'exhaust', x: 0.2, y: 0.79, zoom: 1.8, name: 'Exhaust', text: 'A long chrome silencer. The last stop of the thump.' },
-  { id: 'brake', x: 0.85, y: 0.77, zoom: 1.9, name: 'Front brake', text: '300 mm disc, ABS as standard. Rear disc on Standard and Black Gold.' },
-  { id: 'seat', x: 0.25, y: 0.36, zoom: 1.8, name: 'Seat', text: 'One long ribbed seat, 805 mm off the ground. Room for two.' },
+// Rider reels: still photos played as short slow-moving clips.
+export const REELS = [
+  { id: 'coast', src: 'img/reel-coast.webp', tag: 'Open road', secs: 12, title: 'Sea on the left', place: 'ECR, Chennai', text: 'Out before sunrise, back for breakfast. Third gear, 60 km/h and the sea for company.', match: 'black-gold' },
+  { id: 'pass', src: 'img/reel-pass.webp', tag: 'Mountains', secs: 15, title: 'Thin air, same thump', place: 'Ladakh', text: 'Hairpin after hairpin above 4,000 m. The single pulls from low revs and never sounds bothered.', match: 'maroon' },
+  { id: 'showroom', src: 'img/reel-showroom.webp', tag: 'Up close', secs: 10, title: 'Lined up, lit up', place: 'Anna Salai showroom', text: 'Every paint on the floor, every one with a key in it. Pick one and take it round the block.', match: 'forest' },
+  { id: 'night', src: 'img/reel-night.webp', tag: 'After hours', secs: 9, title: 'Rain on the forecourt', place: 'Anna Salai', text: 'Closing time after a monsoon shower. Chrome, wet tarmac and a row of round lamps.', match: 'signal-red' },
 ];
 
-export const RIDES = [
-  { name: 'ECR to Puducherry', km: 150, hours: '3 h', season: 'Nov – Feb', path: 'M10 80 C 40 70, 50 40, 80 42 S 130 20, 150 12', note: 'Sea on your left, filter coffee at the end.' },
-  { name: 'Yelagiri hills', km: 230, hours: '5 h', season: 'All year', path: 'M10 70 C 40 80, 60 30, 80 50 S 110 70, 120 40 S 140 10, 150 18', note: '14 hairpins, each with a name board.' },
-  { name: 'Kodaikanal', km: 530, hours: '10 h', season: 'Mar – Jun', path: 'M10 20 C 30 60, 70 10, 90 50 S 120 90, 150 70', note: 'Plains at dawn, mist by afternoon.' },
-  { name: 'Coorg via Mysuru', km: 520, hours: '10 h', season: 'Oct – Mar', path: 'M10 60 C 40 20, 60 80, 90 40 S 130 50, 150 22', note: 'Coffee estates and wet, twisty roads.' },
-  { name: 'Manali to Leh', km: 430, hours: '2 days', season: 'Jun – Sep', path: 'M10 85 L 35 60 L 55 70 L 80 30 L 100 45 L 125 15 L 150 25', note: 'The ride every Bullet is asked about.' },
-  { name: 'Spiti loop', km: 650, hours: '5 days', season: 'Jun – Sep', path: 'M20 50 C 20 10, 80 10, 90 30 S 150 40, 140 70 S 40 95, 20 50', note: 'Thin air, the engine pulls on anyway.' },
+// Engineering labels. Coordinates are in the 1000 × 565 box of engineering-exploded.webp:
+// (x, y) is the part, (lx, ly) is where the label sits.
+export const ENGINEERING = [
+  { name: 'Headlamp', spec: 'Round, chrome bezel', x: 735, y: 115, lx: 850, ly: 50 },
+  { name: 'Fuel tank', spec: '13 litres', x: 537, y: 150, lx: 590, ly: 40 },
+  { name: 'Sprung seat', spec: '805 mm, room for two', x: 368, y: 140, lx: 330, ly: 46 },
+  { name: 'Spoked wheels', spec: '19" front / 18" rear', x: 813, y: 385, lx: 890, ly: 470 },
+  { name: '349 cc engine', spec: '20.2 hp · 27 Nm', x: 485, y: 285, lx: 690, ly: 525 },
+  { name: 'Front forks', spec: '41 mm telescopic', x: 684, y: 250, lx: 880, ly: 250 },
+  { name: 'Exhaust', spec: 'Long chrome silencer', x: 300, y: 395, lx: 200, ly: 300 },
 ];
 
 export const OFFERS = [
   'Easy EMI from ₹4,999 a month',
+  'Exchange bonus up to ₹10,000',
   'Free first service',
   'Genuine accessories',
   'Test rides seven days a week',
-  'Exchange your old bike',
 ];
 
 export const SHOWROOM = {
@@ -134,4 +128,6 @@ export const SHOWROOM = {
   phone: '+91 44 0000 0000',
 };
 
+export const finishById = (id) => FINISHES.find((f) => f.id === id);
+export const trimById = (id) => TRIMS.find((t) => t.id === id);
 export const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');

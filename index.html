@@ -3,92 +3,119 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Bullet 350 Showcase · The thump lives on</title>
-    <meta name="description" content="A scroll-driven showroom for the Bullet 350: configure your paint, walk through ninety years of history, hear the thump, and book a test ride." />
+    <title>Bullet Showcase · The thump lives on</title>
+    <meta name="description" content="Walk into the Bullet 350 showroom: pick a paint, walk the gallery, hear the thump, work out the EMI and book a test ride." />
     <meta name="theme-color" content="#0d0c0b" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230d0c0b'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23c9a14a' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23c9a14a'/%3E%3C/svg%3E" />
-    <link rel="preload" as="image" href="img/bullet-hero.webp" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='14' width='56' height='36' rx='4' fill='%237a1219' transform='skewX(-10) translate(6 0)'/%3E%3Ctext x='32' y='41' font-family='Arial' font-weight='900' font-size='22' fill='%23f3ead8' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E" />
+    <link rel="preload" as="image" href="img/hero-exterior.webp" media="(min-width: 761px)" />
+    <link rel="preload" as="image" href="img/hero-exterior-sm.webp" media="(max-width: 760px)" />
   </head>
   <body class="is-loading">
-    <a class="skip" href="#bike">Skip to the bike</a>
+    <a class="skip" href="#bikes">Skip to the bikes</a>
 
-    <!-- 0. Preloader -->
+    <!-- Preloader -->
     <div class="preloader" aria-hidden="true">
       <div class="preloader__inner">
         <svg class="preloader__beat" viewBox="0 0 600 120" preserveAspectRatio="none">
           <path d="M0 60 H170 L190 60 L205 18 L222 104 L238 40 L250 60 H350 L370 60 L385 18 L402 104 L418 40 L430 60 H600" />
         </svg>
         <div class="preloader__count"><span data-count>000</span></div>
-        <p class="preloader__word">Bullet <em>350</em></p>
+        <p class="preloader__word">Bullet <em>Showcase</em></p>
       </div>
     </div>
 
     <!-- Header -->
     <header class="header" data-header>
       <a class="brand" href="#home" aria-label="Bullet Showcase, back to top">
-        <svg class="brand__wing" viewBox="0 0 64 28" aria-hidden="true">
-          <path d="M32 4c-5 0-8 4-8 10s3 10 8 10 8-4 8-10-3-10-8-10z" />
-          <path d="M22 9H2l4 3H20zM21 14H5l4 3h12zM22 19H9l4 3h10zM42 9h20l-4 3H44zM43 14h16l-4 3H43zM42 19h13l-4 3H42z" />
-        </svg>
-        <span class="brand__name">Bullet</span>
-        <span class="brand__sub">Showcase</span>
+        <span class="brand__tag">Bullet</span>
+        <span class="brand__name">Showcase</span>
       </a>
       <nav class="nav" aria-label="Main">
         <ul class="nav__list" data-nav></ul>
       </nav>
-      <a class="btn btn--gold header__cta" href="#own" data-magnet>
+      <a class="btn btn--maroon header__cta" href="#own">
         <span>Test ride</span>
         <i class="btn__dot" aria-hidden="true">→</i>
       </a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
         <span class="sr-only">Menu</span><i></i><i></i>
       </button>
+      <i class="header__progress" aria-hidden="true" data-progress></i>
     </header>
     <div class="mobile-menu" id="mobile-menu" data-menu hidden>
       <ul data-mobile-nav></ul>
     </div>
 
     <main>
-      <!-- 1. Hero -->
-      <section class="hero" id="home" aria-label="Bullet 350">
+      <!-- 1. Showroom walk-in -->
+      <section class="hero" id="home" aria-labelledby="hero-title">
         <div class="hero__pin">
-          <div class="hero__sky" aria-hidden="true">
-            <div class="hero__glow"></div>
-            <div class="hero__stars"></div>
+          <div class="hero__scene" data-hero-outside>
+            <picture>
+              <source media="(max-width: 760px)" srcset="img/hero-exterior-sm.webp" />
+              <img src="img/hero-exterior.webp" width="2400" height="1355" alt="The showroom at night after rain, with a row of Bullets outside and its lights on the wet forecourt." fetchpriority="high" data-hero-img />
+            </picture>
           </div>
-          <div class="hero__road" aria-hidden="true"><div class="hero__road-plane"><div class="hero__dashes" data-dashes></div></div></div>
+          <div class="hero__scene hero__scene--in" data-hero-inside>
+            <picture>
+              <source media="(max-width: 760px)" srcset="img/showroom-interior-sm.webp" />
+              <img src="img/showroom-interior.webp" width="2400" height="1355" alt="Inside the showroom: Bullets in maroon, black and green on round plinths along a marble floor." loading="lazy" />
+            </picture>
+          </div>
+          <div class="hero__shade" aria-hidden="true"></div>
 
-          <div class="hero__copy">
-            <p class="eyebrow hero__eyebrow" data-hero-eyebrow>Since 1932</p>
-            <h1 class="hero__title" data-hero-title>
-              <span class="line" data-msg="0"><span class="stretch">The thump</span></span>
-              <span class="line" data-msg="0"><span class="stretch stretch--gold">lives on</span></span>
+          <div class="hero__copy" data-hero-copy>
+            <p class="hero__eyebrow">Bullet Showcase · Chennai</p>
+            <h1 class="hero__title" id="hero-title" data-hero-title aria-label="The thump lives on">
+              <span class="hero__word">The</span>
+              <span class="hero__word hero__word--gold">Thump</span>
+              <span class="hero__word hero__word--rose">Lives</span>
+              <span class="hero__word">On</span>
             </h1>
-            <div class="hero__msgs" aria-hidden="true">
-              <p class="hero__msg" data-msg="1"><span><b>One cylinder.</b></span> <span class="gold"><b>349 cc.</b></span></p>
-              <p class="hero__msg" data-msg="2"><span><b>Gold lines,</b></span> <span class="gold"><b>steady hands.</b></span></p>
-              <p class="hero__msg" data-msg="3"><span><b>Come and</b></span> <span class="gold"><b>ride one.</b></span></p>
-            </div>
+            <p class="hero__hint">Scroll to walk in.</p>
           </div>
 
-          <figure class="hero__bike" data-hero-bike>
-            <div class="hero__beam" aria-hidden="true"></div>
-            <img src="img/bullet-hero.webp" width="1536" height="1024" alt="A black Bullet 350 with gold pinstripes and chrome engine, seen from the right." fetchpriority="high" />
-            <div class="hero__lamp" aria-hidden="true"></div>
-            <div class="hero__reflection" aria-hidden="true"></div>
-          </figure>
+          <div class="hero__copy hero__copy--in" data-hero-copy-in>
+            <h2 class="hero__title2"><span>Join the</span><span>thumping club</span></h2>
+            <p class="hero__lead">Ninety years of riders came for the beat and stayed for the ride. Every bike on this floor is ready for yours.</p>
+          </div>
 
-          <p class="hero__hint" data-hero-hint><span>Scroll to start the engine</span><i aria-hidden="true"></i></p>
+          <a class="hero__chev" href="#bikes" aria-label="Go to the bikes">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </a>
 
           <ul class="hero__stats">
-            <li><strong>1932</strong><span>First Bullet</span></li>
-            <li><strong>349<small>cc</small></strong><span>One cylinder</span></li>
-            <li><strong>90<small>+</small></strong><span>Years in production</span></li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0V4zM5 5H3v2a3 3 0 0 0 3 3M19 5h2v2a3 3 0 0 1-3 3M12 13v4M8 20h8" /></svg>
+              <div><strong>1932</strong><span>First Bullet</span></div>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0M12 16l4-5" /><circle cx="12" cy="16" r="1.5" /></svg>
+              <div><strong>349<small>cc</small></strong><span>One cylinder</span></div>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+              <div><strong>Anna Salai</strong><span>Chennai showroom</span></div>
+            </li>
           </ul>
         </div>
       </section>
 
-      <!-- 2. Configurator -->
+      <!-- 2. Choose your Bullet -->
+      <section class="lineup" id="bikes" aria-labelledby="lineup-title">
+        <canvas class="lineup__canvas" data-lineup-canvas aria-hidden="true"></canvas>
+        <header class="lineup__head">
+          <h2 id="lineup-title" class="display">Choose your <span class="gold">Bullet</span></h2>
+          <p>Five paints, one engine. Pick one to configure it.</p>
+        </header>
+        <ul class="lineup__labels" data-lineup-labels></ul>
+        <div class="lineup__nav">
+          <button class="round-btn" type="button" data-lineup-prev aria-label="Previous bike">←</button>
+          <button class="round-btn" type="button" data-lineup-next aria-label="Next bike">→</button>
+        </div>
+      </section>
+
+      <!-- 3. Configurator -->
       <section class="config" id="bike" aria-labelledby="config-title" data-light="studio">
         <div class="config__stage" data-stage>
           <div class="config__wall" aria-hidden="true"></div>
@@ -99,14 +126,13 @@
             <div class="config__shadow" aria-hidden="true"></div>
             <img data-config-img src="img/bullet-black-gold.webp" width="1536" height="1024" alt="Bullet 350 in Black and Gold" draggable="false" />
             <img class="config__mirror" data-config-mirror src="img/bullet-black-gold.webp" alt="" aria-hidden="true" draggable="false" />
-            <div class="config__lamp" aria-hidden="true"></div>
           </div>
           <p class="config__drag" aria-hidden="true"><i>⟷</i> Drag to turn</p>
         </div>
 
         <div class="config__panel">
-          <p class="eyebrow">Make it yours</p>
-          <h2 class="config__title" id="config-title"><span class="stretch">Bullet 350</span></h2>
+          <a class="config__back" href="#bikes"><span aria-hidden="true">←</span> Back to all bikes</a>
+          <h2 class="config__title display" id="config-title">Bullet 350</h2>
           <p class="config__price"><span data-price>₹2,16,000</span> <small>ex-showroom, indicative</small></p>
 
           <fieldset class="field">
@@ -115,76 +141,61 @@
           </fieldset>
 
           <fieldset class="field">
-            <legend>Paint <span data-finish-name>Black &amp; Gold</span></legend>
+            <legend>Finish <span data-finish-name>Black &amp; Gold</span></legend>
             <div class="swatches" role="radiogroup" data-finishes></div>
           </fieldset>
 
           <fieldset class="field">
-            <legend>Light</legend>
+            <legend>Lighting</legend>
             <div class="seg seg--light" role="radiogroup" data-lights></div>
           </fieldset>
 
           <dl class="specs" data-specs></dl>
 
           <div class="config__actions">
-            <a class="btn btn--gold" href="#own" data-book-this><span>Book this one</span><i class="btn__dot" aria-hidden="true">→</i></a>
+            <a class="btn btn--maroon" href="#own" data-book-this><span>Book this one</span><i class="btn__dot" aria-hidden="true">→</i></a>
             <button class="btn btn--ghost" type="button" data-start-engine><span>Hear it</span><i class="btn__dot" aria-hidden="true">♪</i></button>
           </div>
         </div>
       </section>
 
-      <!-- 3. Heritage -->
-      <section class="heritage" id="heritage" aria-labelledby="heritage-title">
-        <div class="heritage__pin">
-          <header class="heritage__head">
-            <p class="eyebrow">Ninety years, one shape</p>
-            <h2 id="heritage-title"><span class="stretch">Heritage</span></h2>
-          </header>
-          <svg class="heritage__road" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
-            <path data-heritage-road d="M0 20 C 120 4, 220 36, 340 20 S 560 4, 680 20 S 880 36, 1000 20" />
-          </svg>
-          <ol class="heritage__track" data-heritage></ol>
-          <div class="heritage__progress" aria-hidden="true"><i data-heritage-bar></i></div>
+      <!-- 4. Gallery corridor -->
+      <section class="gallery" id="gallery" aria-labelledby="gallery-title">
+        <div class="gallery__pin" data-gallery-pin>
+          <canvas class="gallery__canvas" data-gallery-canvas aria-hidden="true"></canvas>
+          <h2 id="gallery-title" class="sr-only">The gallery: ninety years of the Bullet</h2>
+          <ul class="gallery__labels" data-gallery-labels></ul>
+          <div class="gallery__rooms" role="tablist" aria-label="Gallery rooms" data-gallery-tabs></div>
+          <ol class="gallery__fallback" data-gallery-fallback></ol>
         </div>
       </section>
 
-      <!-- 4. Offers band -->
+      <!-- 5. Offers band -->
       <div class="band" aria-label="Offers">
         <div class="band__inner" data-band></div>
       </div>
 
-      <!-- 5. Trims -->
+      <!-- 6. Trims -->
       <section class="trims" id="trims" aria-labelledby="trims-title">
-        <header class="trims__head">
-          <p class="eyebrow">Three ways in</p>
-          <h2 id="trims-title" class="sr-only">Pick your trim</h2>
-        </header>
+        <h2 id="trims-title" class="sr-only">Pick your trim</h2>
         <div class="doors" data-doors></div>
       </section>
 
-      <!-- 6. Anatomy -->
-      <section class="anatomy" id="anatomy" aria-labelledby="anatomy-title">
-        <div class="anatomy__pin">
-          <header class="anatomy__head">
-            <p class="eyebrow">Take a closer look</p>
-            <h2 id="anatomy-title"><span class="stretch">Anatomy</span></h2>
-          </header>
-          <div class="anatomy__view" data-anatomy-view>
-            <div class="anatomy__cam" data-anatomy-cam>
-              <img src="img/bullet-black-gold.webp" width="1536" height="1024" alt="The Bullet 350, with its main parts marked." loading="lazy" />
-              <div class="anatomy__dots" data-anatomy-dots></div>
-            </div>
+      <!-- 7. Engineering -->
+      <section class="eng" id="engineering" aria-labelledby="eng-title">
+        <div class="eng__pin">
+          <img class="eng__img" src="img/engineering-exploded.webp" width="2400" height="1355" alt="The Bullet pulled apart: engine, tank, seat, exhaust, forks and wheels around the frame." loading="lazy" />
+          <div class="eng__shade" aria-hidden="true"></div>
+          <svg class="eng__svg" viewBox="0 0 1000 565" preserveAspectRatio="xMidYMid slice" data-eng-svg aria-hidden="true"></svg>
+          <div class="eng__copy">
+            <h2 id="eng-title" class="display">Built to keep <span class="gold">thumping</span></h2>
+            <p>A long-stroke single, a steel frame and spoked wheels. Simple parts, made to last and easy to fix on the road.</p>
           </div>
-          <div class="anatomy__card" data-anatomy-card aria-live="polite">
-            <p class="anatomy__index"><span data-anatomy-i>01</span> / <span data-anatomy-n>06</span></p>
-            <h3 data-anatomy-name>Headlamp</h3>
-            <p data-anatomy-text></p>
-          </div>
-          <ol class="anatomy__list" data-anatomy-list></ol>
+          <ol class="eng__list" data-eng-list></ol>
         </div>
       </section>
 
-      <!-- 7. Thump -->
+      <!-- 8. Thump -->
       <section class="thump" id="thump" aria-labelledby="thump-title">
         <div class="thump__bg" aria-hidden="true" data-thump-rings></div>
         <div class="thump__inner">
@@ -217,77 +228,85 @@
         </div>
       </section>
 
-      <!-- 8. Rides -->
-      <section class="rides" id="rides" aria-labelledby="rides-title">
-        <header class="rides__head">
-          <p class="eyebrow">Where it wants to go</p>
-          <h2 id="rides-title"><span class="stretch">Rides from Chennai</span></h2>
-          <p class="rides__lead">Drag the wheel, or use the arrows. Distances are one way, give or take a chai stop.</p>
+      <!-- 9. Rider reels -->
+      <section class="reels" id="reels" aria-labelledby="reels-title">
+        <header class="reels__head">
+          <h2 id="reels-title" class="display reels__title"><span class="r1">R</span><span class="r2">i</span>der reels</h2>
+          <p class="reels__lead">Coast roads, mountain passes and the showroom after the rain. Tap a reel to watch it full screen.</p>
+          <div class="reels__ctrl">
+            <button class="round-btn round-btn--ink" type="button" data-reels-prev aria-label="Previous reel">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+            </button>
+            <button class="round-btn round-btn--solid" type="button" data-reels-play aria-label="Pause the wheel" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="i-pause"><path d="M9 6v12M15 6v12" /></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="i-play"><path d="M8 5l11 7-11 7z" /></svg>
+            </button>
+            <button class="round-btn round-btn--ink" type="button" data-reels-next aria-label="Next reel">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            </button>
+          </div>
         </header>
-        <div class="ring" data-ring tabindex="0" aria-roledescription="carousel" aria-label="Ride routes">
-          <div class="ring__spin" data-ring-spin></div>
-        </div>
-        <div class="ring__controls">
-          <button class="round-btn" type="button" data-ring-prev aria-label="Previous ride">←</button>
-          <p class="ring__label" data-ring-label aria-live="polite"></p>
-          <button class="round-btn" type="button" data-ring-next aria-label="Next ride">→</button>
-        </div>
+        <div class="reels__wheel" data-reels-wheel aria-roledescription="carousel" aria-label="Rider reels"></div>
       </section>
 
-      <!-- 9. Own it -->
+      <!-- 10. Trade / own it -->
       <section class="own" id="own" aria-labelledby="own-title">
-        <h2 id="own-title" class="sr-only">Own a Bullet</h2>
-        <div class="own__half own__emi">
-          <p class="eyebrow">Work out the EMI</p>
-          <h3 class="own__title"><span class="stretch">Pay it</span> <span class="stretch stretch--gold">monthly</span></h3>
-          <form class="emi" data-emi onsubmit="return false">
-            <label class="emi__row">
-              <span>Trim</span>
-              <select data-emi-trim></select>
-            </label>
-            <label class="emi__row">
-              <span>Down payment <output data-emi-down-out></output></span>
-              <input type="range" min="10000" max="150000" step="5000" value="40000" data-emi-down />
-            </label>
-            <label class="emi__row">
-              <span>Months <output data-emi-months-out></output></span>
-              <input type="range" min="12" max="60" step="6" value="36" data-emi-months />
-            </label>
-            <label class="emi__row">
-              <span>Interest a year <output data-emi-rate-out></output></span>
-              <input type="range" min="7" max="16" step="0.25" value="9.5" data-emi-rate />
-            </label>
-            <div class="emi__result">
-              <p>You pay about</p>
-              <p class="emi__value"><span data-emi-value>₹0</span><small>/month</small></p>
-              <p class="emi__fine" data-emi-fine></p>
-            </div>
-          </form>
-        </div>
-        <div class="own__half own__book">
-          <p class="eyebrow">Book a test ride</p>
-          <h3 class="own__title"><span class="stretch">Ride it</span> <span class="stretch stretch--gold">first</span></h3>
-          <form class="book" data-book novalidate>
-            <label><span>Name</span><input name="name" autocomplete="name" required placeholder="Your name" /></label>
-            <label><span>Phone</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9+ ]{10,15}" placeholder="98xxx xxxxx" /></label>
-            <div class="book__row">
-              <label><span>Day</span><input name="date" type="date" required data-book-date /></label>
-              <label><span>Trim</span><select name="trim" data-book-trim></select></label>
-            </div>
-            <fieldset class="book__slots">
-              <legend>Time</legend>
-              <label><input type="radio" name="slot" value="Morning" checked /><span>Morning</span></label>
-              <label><input type="radio" name="slot" value="Afternoon" /><span>Afternoon</span></label>
-              <label><input type="radio" name="slot" value="Evening" /><span>Evening</span></label>
-            </fieldset>
-            <button class="btn btn--gold" type="submit"><span>Book my ride</span><i class="btn__dot" aria-hidden="true">→</i></button>
-            <p class="book__msg" data-book-msg role="status"></p>
-          </form>
+        <header class="own__head">
+          <h2 id="own-title" class="display">Trade in. <span class="maroon">Ride out.</span></h2>
+          <p>Work out the monthly, then come and ride one. Bring your old bike and we will value it on the spot.</p>
+        </header>
+        <div class="own__grid">
+          <div class="own__card own__emi">
+            <h3 class="own__title">Pay it monthly</h3>
+            <form class="emi" data-emi onsubmit="return false">
+              <label class="emi__row">
+                <span>Trim</span>
+                <select data-emi-trim></select>
+              </label>
+              <label class="emi__row">
+                <span>Down payment <output data-emi-down-out></output></span>
+                <input type="range" min="10000" max="150000" step="5000" value="40000" data-emi-down />
+              </label>
+              <label class="emi__row">
+                <span>Months <output data-emi-months-out></output></span>
+                <input type="range" min="12" max="60" step="6" value="36" data-emi-months />
+              </label>
+              <label class="emi__row">
+                <span>Interest a year <output data-emi-rate-out></output></span>
+                <input type="range" min="7" max="16" step="0.25" value="9.5" data-emi-rate />
+              </label>
+              <div class="emi__result">
+                <p>You pay about</p>
+                <p class="emi__value"><span data-emi-value>₹0</span><small>/month</small></p>
+                <p class="emi__fine" data-emi-fine></p>
+              </div>
+            </form>
+          </div>
+          <div class="own__card own__book">
+            <h3 class="own__title">Book a test ride</h3>
+            <form class="book" data-book novalidate>
+              <label><span>Name</span><input name="name" autocomplete="name" required placeholder="Your name" /></label>
+              <label><span>Phone</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9+ ]{10,15}" placeholder="98xxx xxxxx" /></label>
+              <div class="book__row">
+                <label><span>Day</span><input name="date" type="date" required data-book-date /></label>
+                <label><span>Trim</span><select name="trim" data-book-trim></select></label>
+              </div>
+              <fieldset class="book__slots">
+                <legend>Time</legend>
+                <label><input type="radio" name="slot" value="Morning" checked /><span>Morning</span></label>
+                <label><input type="radio" name="slot" value="Afternoon" /><span>Afternoon</span></label>
+                <label><input type="radio" name="slot" value="Evening" /><span>Evening</span></label>
+              </fieldset>
+              <label class="book__trade"><input type="checkbox" name="trade" value="yes" /><span>I have a bike to trade in</span></label>
+              <button class="btn btn--maroon" type="submit"><span>Book my ride</span><i class="btn__dot" aria-hidden="true">→</i></button>
+              <p class="book__msg" data-book-msg role="status"></p>
+            </form>
+          </div>
         </div>
       </section>
     </main>
 
-    <!-- 10. Footer -->
+    <!-- 11. Footer -->
     <footer class="footer" id="contact">
       <div class="footer__plate" data-footer>
         <i class="footer__rivet footer__rivet--l" aria-hidden="true"></i>
@@ -295,14 +314,14 @@
         <div class="footer__top">
           <h2 class="footer__title" data-footer-title>
             <span class="footer__line">Born in 1932.</span>
-            <span class="footer__line">Still thumping.</span>
+            <span class="footer__line">Still thump<span class="footer__chrome">ing</span>.</span>
           </h2>
           <p class="footer__lead">Come down to the showroom on Anna Salai and take one out.</p>
-          <a class="btn btn--ink" href="#own" data-footer-btn data-magnet><span>Book a test ride</span><i class="btn__dot" aria-hidden="true">↗</i></a>
+          <a class="btn btn--cream" href="#own" data-footer-btn><span>Book a test ride</span><i class="btn__dot" aria-hidden="true">↗</i></a>
         </div>
         <div class="footer__road" aria-hidden="true">
           <div class="footer__bike" data-footer-bike>
-            <img src="img/bullet-black-gold.webp" alt="" loading="lazy" />
+            <img src="img/lineup-black-gold.webp" alt="" loading="lazy" />
           </div>
           <div class="footer__dashes"><i data-footer-dashes></i></div>
         </div>
@@ -325,12 +344,44 @@
             <p data-phone></p>
           </div>
         </div>
-        <p class="footer__fine">Prices and specifications are indicative and can change. Please confirm at the showroom. Bullet and Royal Enfield are trademarks of their owner; this is an independent showcase.</p>
+        <p class="footer__fine">Prices and specifications are indicative and can change. Please confirm at the showroom. Showroom and rider photos are AI-generated illustrations. Bullet and Royal Enfield are trademarks of their owner; this is an independent showcase.</p>
       </div>
     </footer>
 
+    <!-- Reel viewer -->
+    <div class="viewer" data-viewer hidden role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+      <div class="viewer__bg" data-viewer-bg aria-hidden="true"></div>
+      <button class="viewer__side viewer__side--prev" type="button" data-viewer-prevcard aria-label="Previous reel"></button>
+      <article class="viewer__card" data-viewer-card>
+        <div class="viewer__media" data-viewer-media></div>
+        <div class="viewer__bars" data-viewer-bars aria-hidden="true"></div>
+        <header class="viewer__top">
+          <span class="viewer__avatar" aria-hidden="true">BS</span>
+          <p><strong>Bullet Showcase</strong><span data-viewer-place></span></p>
+          <button class="viewer__icon" type="button" data-viewer-pause aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="i-pause"><path d="M9 6v12M15 6v12" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="i-play"><path d="M8 5l11 7-11 7z" /></svg>
+          </button>
+          <button class="viewer__icon" type="button" data-viewer-close aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </header>
+        <div class="viewer__tap viewer__tap--l" data-viewer-tap="-1" aria-hidden="true"></div>
+        <div class="viewer__tap viewer__tap--r" data-viewer-tap="1" aria-hidden="true"></div>
+        <div class="viewer__text">
+          <h3 id="viewer-title" class="display" data-viewer-title></h3>
+          <p data-viewer-text></p>
+          <div class="viewer__match">
+            <p><span>Closest match</span><strong data-viewer-bike></strong><span data-viewer-price></span></p>
+            <a class="btn btn--maroon" href="#bike" data-viewer-see><span>See it</span><i class="btn__dot" aria-hidden="true">→</i></a>
+          </div>
+        </div>
+      </article>
+      <button class="viewer__side viewer__side--next" type="button" data-viewer-nextcard aria-label="Next reel"></button>
+      <p class="viewer__help">Arrow keys to skip. Space to pause. Esc to close.</p>
+    </div>
+
     <div class="toast" data-toast role="status" aria-live="polite"></div>
-    <div class="grain" aria-hidden="true"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

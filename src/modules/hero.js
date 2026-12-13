@@ -1,66 +1,49 @@
 import { gsap } from 'gsap';
 import { $, $$, reducedMotion } from './env.js';
 
-let titleChars = [];
-
 /**
- * The hero is a sticky screen inside a tall section. Scrolling it switches the lamp on,
- * runs the road towards you and swaps four messages.
+ * The walk-in: the camera pushes toward the showroom doors, the headline
+ * flies past, and the view dissolves into the showroom floor.
  */
 export function initHero() {
   const section = $('#home');
-  const bike = $('[data-hero-bike]');
-  const dashes = $('[data-dashes]');
-  const title = $('[data-hero-title]');
-  const eyebrow = $('[data-hero-eyebrow]');
-  const hint = $('[data-hero-hint]');
-  const msgs = $$('.hero__msg');
-  titleChars = $$('.ch', title);
+  const outside = $('[data-hero-outside]');
+  const inside = $('[data-hero-inside]');
+  const copy = $('[data-hero-copy]');
+  const copyIn = $('[data-hero-copy-in]');
+  const chev = $('.hero__chev');
 
-  gsap.set(bike, { x: 0, xPercent: -50 });
   if (reducedMotion) {
-    bike.style.setProperty('--lit', 1);
-    bike.style.setProperty('--lamp', 1);
+    // No push-in: show the outside, then the inside as a plain second screen.
+    section.style.height = 'auto';
+    $('.hero__pin', section).style.position = 'relative';
+    gsap.set(copyIn, { autoAlpha: 1 });
+    gsap.set(inside, { opacity: 0 });
     return;
   }
-
-  gsap.set(titleChars, { yPercent: 110 });
-  gsap.set(eyebrow, { opacity: 0, y: 12 });
-  msgs.forEach((m) => gsap.set(m.querySelectorAll('b'), { yPercent: 110 }));
-  gsap.set(msgs, { opacity: 1 });
 
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.6 },
   });
 
-  // 0 → 1 over the whole section.
-  tl.fromTo(bike, { '--lit': 0.15, '--lamp': 0 }, { '--lit': 1, '--lamp': 1, duration: 0.14 }, 0)
-    .fromTo(bike, { scale: 0.84, yPercent: 4 }, { scale: 1.06, yPercent: -2, duration: 1 }, 0)
-    .fromTo(dashes, { y: 0 }, { y: 2400, duration: 1 }, 0)
-    .to(hint, { opacity: 0, duration: 0.05 }, 0.02)
-    .to(titleChars, { yPercent: -110, stagger: 0.004, duration: 0.06 }, 0.18)
-    .to(eyebrow, { opacity: 0, duration: 0.05 }, 0.18);
-
-  const slots = [
-    [0.26, 0.46],
-    [0.52, 0.7],
-    [0.76, null],
-  ];
-  msgs.forEach((m, i) => {
-    const lines = m.querySelectorAll('b');
-    const [inAt, outAt] = slots[i];
-    tl.fromTo(lines, { yPercent: 110 }, { yPercent: 0, stagger: 0.02, duration: 0.07 }, inAt);
-    if (outAt) tl.to(lines, { yPercent: -110, stagger: 0.02, duration: 0.07 }, outAt);
-  });
-  tl.to({}, { duration: 0.01 }, 0.99);
+  tl.to(outside, { scale: 1.75, duration: 0.6 }, 0)
+    .to($('[data-hero-title]'), { scale: 2.6, duration: 0.32, ease: 'power2.in' }, 0.04)
+    .to($('[data-hero-title]'), { opacity: 0, duration: 0.14, ease: 'power1.in' }, 0.1)
+    .to($('.hero__eyebrow', copy), { opacity: 0, duration: 0.1 }, 0.02)
+    .to($('.hero__hint', copy), { opacity: 0, duration: 0.1 }, 0.02)
+    .to(chev, { opacity: 0, duration: 0.1 }, 0.02)
+    .fromTo(inside, { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power1.out' }, 0.42)
+    .to(outside, { opacity: 0, duration: 0.2 }, 0.55)
+    .fromTo(copyIn, { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.2, ease: 'power2.out' }, 0.7)
+    .to({}, { duration: 0.12 });
 }
 
-/** Timed intro after the preloader: the headline rises once. */
+/** First paint: the headline words rise in one after the other. */
 export function introHero() {
   if (reducedMotion) return;
-  const eyebrow = $('[data-hero-eyebrow]');
-  gsap.to(titleChars, { yPercent: 0, duration: 1.3, stagger: 0.03, ease: 'expo.out', delay: 0.1 });
-  gsap.to(eyebrow, { opacity: 1, y: 0, duration: 1, delay: 0.5 });
-  gsap.from('.hero__stats li', { y: 30, opacity: 0, duration: 1, stagger: 0.1, delay: 0.6 });
+  const words = $$('.hero__word');
+  gsap.from(words, { yPercent: 70, opacity: 0, duration: 1.2, stagger: 0.08, ease: 'expo.out' });
+  gsap.from('.hero__eyebrow, .hero__hint, .hero__stats li, .hero__chev', { y: 20, opacity: 0, duration: 1, stagger: 0.06, delay: 0.35, ease: 'expo.out', clearProps: 'transform' });
+  gsap.from('[data-hero-outside] img', { scale: 1.12, duration: 2.4, ease: 'expo.out' });
 }

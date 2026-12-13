@@ -9,6 +9,13 @@ const listeners = new Set();
 export const onChoice = (fn) => listeners.add(fn);
 let api = null;
 export const setTrim = (id) => api?.trims.pick(id, true);
+/** Pick a paint from elsewhere on the page; the trim follows the paint. */
+export const setFinish = (id) => {
+  if (!api) return;
+  const f = FINISHES.find((x) => x.id === id);
+  if (f && f.trim !== choice.trim) api.trims.pick(f.trim, false);
+  api.finishes.pick(id, true);
+};
 
 const loaded = new Map();
 function loadImage(src) {
@@ -38,6 +45,7 @@ export function initConfigurator() {
     choice.finish = id;
     $('[data-finish-name]').textContent = f.name;
     if (!user) return;
+    if (f.trim !== choice.trim) api?.trims.pick(f.trim, false);
     img.classList.add('is-swapping');
     loadImage(f.src).then(() => {
       img.src = f.src;
@@ -60,7 +68,7 @@ export function initConfigurator() {
     choice.trim = id;
     $('[data-trim-name]').textContent = t.name;
     animatePrice(t.price);
-    if (user && t.finish !== choice.finish) finishes.pick(t.finish, true);
+    if (user && FINISHES.find((x) => x.id === choice.finish)?.trim !== id) finishes.pick(t.finish, true);
     listeners.forEach((fn) => fn(choice));
   }, choice.trim);
   trims.buttons.forEach((b) => (b.textContent = TRIMS.find((x) => x.id === b.dataset.id).name));

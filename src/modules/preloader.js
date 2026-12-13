@@ -5,7 +5,7 @@ import { $, reducedMotion } from './env.js';
 export function runPreloader() {
   const el = $('.preloader');
   const count = $('[data-count]');
-  const img = $('.hero__bike img');
+  const img = $('[data-hero-img]');
 
   const waits = [
     document.fonts ? document.fonts.ready : Promise.resolve(),

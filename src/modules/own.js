@@ -64,7 +64,8 @@ export function initOwn() {
       localStorage.setItem('bullet-bookings', JSON.stringify(all));
     } catch { /* private mode: fine */ }
     const day = new Date(data.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
-    msg.textContent = `Done, ${data.name.split(' ')[0]}. A ${trim} is yours to ride on ${day}, ${data.slot.toLowerCase()}. We will call to confirm.`;
+    const trade = data.trade ? ' Bring your old bike and its papers, and we will value it while you ride.' : '';
+    msg.textContent = `Done, ${data.name.split(' ')[0]}. A ${trim} is yours to ride on ${day}, ${data.slot.toLowerCase()}. We will call to confirm.${trade}`;
     toast('Test ride booked');
     form.reset();
     date.value = iso(tomorrow);
