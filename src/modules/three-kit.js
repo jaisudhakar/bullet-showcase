@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CSS3DRenderer, CSS3DObject } from 'three/examples/jsm/renderers/CSS3DRenderer.js';
 import { isTouch } from './env.js';
 
 /** A renderer on the given canvas, or null when WebGL is not available. */
@@ -38,6 +39,74 @@ export function loadTexture(src) {
       resolve(t);
     }, undefined, () => resolve(null));
   });
+}
+
+/*
+ * Plain-image fallback. When a page is opened straight from disk (file://), or a photo
+ * comes from another origin, the browser lets <img> show it but will not hand it to
+ * WebGL. Then the photo is placed as a normal <img> (or a div with a background
+ * image) in the same 3D space, on a CSS 3D layer laid over the canvas.
+ */
+const PX = 320; // CSS pixels per scene unit: keeps the images sharp
+
+/** A CSS 3D layer over `canvas`, made the first time a photo needs it. */
+export function domLayer(canvas) {
+  let r = null;
+  return {
+    get on() { return !!r; },
+    get() {
+      if (!r) {
+        r = new CSS3DRenderer();
+        Object.assign(r.domElement.style, { position: 'absolute', left: '0', top: '0', pointerEvents: 'none' });
+        r.domElement.setAttribute('aria-hidden', 'true');
+        canvas.after(r.domElement);
+        r.setSize(canvas.clientWidth, canvas.clientHeight);
+      }
+      return r;
+    },
+    setSize(w, h) { r?.setSize(w, h); },
+    render(scene, camera) { r?.render(scene, camera); },
+  };
+}
+
+/**
+ * A photo `w` × `h` scene units, as a plane facing +z like a PlaneGeometry.
+ * cover: crop to fill (for framed photos). reflection: flipped, fading out away from the floor.
+ */
+export function domImage(src, w, h, { cover = false, reflection = false, opacity = 1 } = {}) {
+  const el = document.createElement(cover ? 'div' : 'img');
+  if (cover) {
+    el.style.background = `url("${src}") center / cover no-repeat`;
+  } else {
+    el.src = src;
+    el.alt = '';
+    el.decoding = 'async';
+    el.draggable = false;
+  }
+  el.style.width = `${Math.round(w * PX)}px`;
+  el.style.height = `${Math.round(h * PX)}px`;
+  el.style.opacity = String(opacity);
+  if (reflection) {
+    // flipped, so the element's bottom edge is the one touching the floor
+    const mask = 'linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,0) 55%)';
+    el.style.maskImage = mask;
+    el.style.webkitMaskImage = mask;
+  }
+  const obj = new CSS3DObject(el);
+  obj.scale.set(1 / PX, (reflection ? -1 : 1) / PX, 1 / PX);
+  return obj;
+}
+
+/** A soft round glow as a CSS 3D element (headlamps in the plain-image fallback). */
+export function domGlow(size) {
+  const el = document.createElement('div');
+  el.style.width = el.style.height = `${Math.round(size * PX)}px`;
+  el.style.borderRadius = '50%';
+  el.style.background = 'radial-gradient(circle, rgba(255,244,214,.95), rgba(255,226,170,.5) 25%, rgba(255,214,140,0) 70%)';
+  el.style.opacity = '0';
+  const obj = new CSS3DObject(el);
+  obj.scale.setScalar(1 / PX);
+  return obj;
 }
 
 /**

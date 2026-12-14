@@ -2,7 +2,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { ROOMS, finishById, trimById, inr } from '../data.js';
 import { $, clamp, lerp, reducedMotion, isTouch } from './env.js';
-import { THREE, makeRenderer, canvasTexture, loadTexture, cutoutMaterial, loopWhileVisible, whenNear } from './three-kit.js';
+import { THREE, makeRenderer, canvasTexture, loadTexture, cutoutMaterial, loopWhileVisible, whenNear, domLayer, domImage } from './three-kit.js';
 import { setFinish } from './configurator.js';
 
 // Corridor size, in metres.
@@ -53,6 +53,9 @@ export function initGallery() {
   scene.background = fogColor;
   scene.fog = new THREE.Fog(fogColor, 12, 48);
   const camera = new THREE.PerspectiveCamera(62, 1, 0.05, 80);
+  // Photos WebGL may not use (page opened from disk) are shown as plain images on this layer.
+  const dom = domLayer(canvas);
+  const domItems = []; // { obj, opacity } placed in 3D, faded by fog and hidden behind walls
 
   scene.add(new THREE.HemisphereLight('#ffffff', '#cfc9c0', 2.2));
   const sun = new THREE.DirectionalLight('#ffffff', 1.2);
@@ -70,6 +73,8 @@ export function initGallery() {
   let built = false;
   const labelItems = [];
   const billboards = [];
+  // The path as points, to tell when a wall stands between the camera and a plain image.
+  const pathPts = curve.getSpacedPoints(300);
 
   async function build() {
     try { await document.fonts.load(`900 100px ${FONT}`); } catch { /* use fallback font */ }
@@ -151,7 +156,13 @@ export function initGallery() {
     const fh = 1.6;
     const back = new THREE.Mesh(new THREE.BoxGeometry(fw + 0.14, fh + 0.14, 0.06), new THREE.MeshLambertMaterial({ color: '#191715' }));
     g.add(back);
-    if (tex) {
+    if (!tex) {
+      dom.get();
+      const pic = domImage(room.photo, fw, fh, { cover: true });
+      pic.position.z = 0.04;
+      g.add(pic);
+      domItems.push({ obj: pic, opacity: 1 });
+    } else {
       // cover-crop the photo into the frame
       const ia = tex.image.width / tex.image.height;
       const fa = fw / fh;
@@ -184,14 +195,31 @@ export function initGallery() {
     scene.add(plinth);
 
     const tex = await loadTexture(f.lineup);
-    if (!tex) return;
     const bw = 2.3;
-    const bh = bw * (tex.image.height / tex.image.width);
-    const mat = cutoutMaterial(tex, { fogColor: '#f2f0ec' });
-    const bike = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), mat);
-    bike.position.copy(base).setY(0.34 + bh / 2 - 0.02);
-    scene.add(bike);
-    billboards.push({ mesh: bike, side, mat });
+    const bh = bw * (667 / 1000); // the line-up photos are 1000 × 667
+    const y = 0.34 + bh / 2 - 0.02;
+    if (tex) {
+      const mat = cutoutMaterial(tex, { fogColor: '#f2f0ec' });
+      const bike = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), mat);
+      bike.position.copy(base).setY(y);
+      scene.add(bike);
+      billboards.push({ mesh: bike, side });
+    } else {
+      dom.get();
+      const bike = domImage(f.lineup, bw, bh);
+      bike.position.copy(base).setY(y);
+      scene.add(bike);
+      billboards.push({ mesh: bike, side });
+      domItems.push({ obj: bike, opacity: 1 });
+      if (useMirror) {
+        // the mirror floor cannot see plain images, so add the reflection by hand
+        const refl = domImage(f.lineup, bw, bh, { reflection: true });
+        refl.position.copy(base).setY(-y);
+        scene.add(refl);
+        billboards.push({ mesh: refl, side });
+        domItems.push({ obj: refl, opacity: 0.3 });
+      }
+    }
 
     const t = trimById(f.trim);
     const li = document.createElement('li');
@@ -207,6 +235,7 @@ export function initGallery() {
     const w = pin.clientWidth;
     const h = pin.clientHeight;
     renderer.setSize(w, h, false);
+    dom.setSize(w, h);
     camera.aspect = w / h;
     camera.fov = camera.aspect < 1 ? 74 : 62;
     camera.updateProjectionMatrix();
@@ -278,6 +307,17 @@ export function initGallery() {
     });
 
     renderer.render(scene, camera);
+    if (dom.on) {
+      domItems.forEach((d) => {
+        d.obj.getWorldPosition(v);
+        const dist = v.distanceTo(camPos);
+        const inView = v.clone().project(camera).z < 1 && dist < 46;
+        const shown = inView && !behindWall(camPos, v);
+        d.obj.visible = shown;
+        if (shown) d.obj.element.style.opacity = (d.opacity * (1 - clamp((dist - 12) / 36, 0, 1))).toFixed(3); // the scene's fog
+      });
+      dom.render(scene, camera);
+    }
 
     // Which room are we in?
     let r = 0;
@@ -312,6 +352,24 @@ export function initGallery() {
       }
     });
   };
+  // Plain images sit on top of the canvas, so hide one when the corridor bends between it and the camera:
+  // a straight line that leaves the tube somewhere along the way passes through a wall.
+  const probe = new THREE.Vector3();
+  function behindWall(from, to) {
+    for (let k = 1; k <= 7; k++) {
+      probe.lerpVectors(from, to, k / 8);
+      let best = Infinity;
+      for (const q of pathPts) {
+        const dx = q.x - probe.x;
+        const dz = q.z - probe.z;
+        const d = dx * dx + dz * dz;
+        if (d < best) best = d;
+      }
+      if (Math.sqrt(best) > W - 0.15) return true;
+    }
+    return false;
+  }
+
   loopWhileVisible(pin, frame, resize);
   ScrollTrigger.addEventListener('refresh', resize);
 }

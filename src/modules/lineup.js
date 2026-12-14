@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { FINISHES, trimById, inr } from '../data.js';
 import { $, clamp, lerp, reducedMotion, isTouch } from './env.js';
-import { THREE, makeRenderer, canvasTexture, loadTexture, cutoutMaterial, glowTexture, loopWhileVisible, whenNear } from './three-kit.js';
+import { THREE, makeRenderer, canvasTexture, loadTexture, cutoutMaterial, glowTexture, loopWhileVisible, whenNear, domLayer, domImage, domGlow } from './three-kit.js';
 import { setFinish } from './configurator.js';
 
 // Bike photos are 1000 × 667; in the scene a bike is 2.5 units long.
@@ -48,6 +48,7 @@ export function initLineup() {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#140807');
+  const dom = domLayer(canvas); // plain <img> bikes, only if WebGL may not use the photos
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 
   // Ribbed curtain wall, lit from the middle.
@@ -169,7 +170,7 @@ export function initLineup() {
     mesh.userData.index = i;
     rider.visible = false;
     scene.add(group);
-    return { f, slot, group, rider, mesh, mat, rmat, lamp, hot: 0, dim: 1, ready: false };
+    return { f, slot, group, rider, mesh, mirror, mat, rmat, lamp, hot: 0, dim: 1, ready: false };
   });
   const meshes = bikes.map((b) => b.mesh);
 
@@ -182,6 +183,7 @@ export function initLineup() {
     const w = section.clientWidth;
     const h = section.clientHeight;
     renderer.setSize(w, h, false);
+    dom.setSize(w, h);
     camera.aspect = w / h;
     narrow = camera.aspect < 0.95;
     const halfW = narrow ? 2.05 : 7.5;
@@ -211,7 +213,10 @@ export function initLineup() {
     // A photo is mostly empty space: only count hits on solid pixels.
     for (const hit of ray.intersectObjects(meshes, false)) {
       const b = bikes[hit.object.userData.index];
-      if (b.ready && b.alpha && alphaAt(b.alpha, hit.uv) > 40) return hit.object.userData.index;
+      if (!b.ready) continue;
+      // with the plain-image fallback there is no alpha to read: use the bike's rough outline
+      const solid = b.alpha ? alphaAt(b.alpha, hit.uv) > 40 : hit.uv.x > 0.06 && hit.uv.x < 0.94 && hit.uv.y > 0.04 && hit.uv.y < 0.9;
+      if (solid) return hit.object.userData.index;
     }
     return -1;
   };
@@ -260,10 +265,11 @@ export function initLineup() {
     const textures = await Promise.all(FINISHES.map((f) => loadTexture(f.lineup)));
     textures.forEach((t, i) => {
       const b = bikes[i];
-      if (!t) return;
-      b.mat.uniforms.map.value = t;
-      b.rmat.uniforms.map.value = t;
-      b.alpha = readAlpha(t.image);
+      if (t) {
+        b.mat.uniforms.map.value = t;
+        b.rmat.uniforms.map.value = t;
+        b.alpha = readAlpha(t.image);
+      } else useDomImage(b);
       b.ready = true;
       b.rider.visible = true;
       if (!reducedMotion && !entered) b.rider.position.x = -16;
@@ -274,6 +280,23 @@ export function initLineup() {
       }, { threshold: 0.35 }).observe(section);
     } else rideIn();
   });
+
+  // WebGL may not use the photo (page opened from disk): show it as a plain image in the same place.
+  function useDomImage(b) {
+    dom.get();
+    b.mat.visible = false; // the plane stays for pointer hit tests
+    b.rmat.visible = false;
+    b.lamp.visible = false;
+    const img = domImage(b.f.lineup, BIKE_W, BIKE_H);
+    img.position.copy(b.mesh.position);
+    const refl = domImage(b.f.lineup, BIKE_W, BIKE_H, { reflection: true, opacity: 0.4 });
+    refl.position.copy(b.mirror.position);
+    const glow = domGlow(1.1);
+    glow.position.copy(b.lamp.position).setZ(0.08);
+    b.rider.add(img, refl, glow);
+    b.domEls = [img.element, refl.element];
+    b.domGlow = glow.element;
+  }
 
   // ----- render -----
   const v = new THREE.Vector3();
@@ -294,6 +317,11 @@ export function initLineup() {
       b.group.scale.setScalar(1 + b.hot * 0.04);
       b.mat.uniforms.uDim.value = b.dim;
       b.rmat.uniforms.uDim.value = b.dim;
+      if (b.domEls) {
+        const f = `brightness(${b.dim.toFixed(3)})`;
+        if (b.domFilter !== f) { b.domFilter = f; b.domEls.forEach((el) => { el.style.filter = f; }); }
+        b.domGlow.style.opacity = String(b.lamp.material.opacity.toFixed(3));
+      }
     });
 
     if (!reducedMotion && dt) {
@@ -308,6 +336,7 @@ export function initLineup() {
     }
 
     renderer.render(scene, camera);
+    dom.render(scene, camera);
 
     // Labels sit on the floor in front of each bike.
     const w = section.clientWidth;

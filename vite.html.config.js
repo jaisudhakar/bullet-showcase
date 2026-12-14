@@ -155,9 +155,13 @@ HOST ON CPANEL
 Other hosts (Netlify Drop, GitHub Pages, Vercel) work the same: upload the folder.
 
 ON YOUR COMPUTER
-Run a small local server in this folder, for example:  npx serve .
-or use the "Live Server" extension in VS Code. Double-clicking index.html
-opens the page, but browsers block the 3D scenes on files opened from disk.
+Double-click index.html: the whole site opens and every picture shows,
+loaded from the images/ folder. Browsers don't let a page opened from disk
+hand its pictures to the 3D engine, so in that case the bikes and photos in
+the line-up and gallery are drawn as plain images in the same 3D space.
+On a web server the full 3D version (mirror-floor reflections) is used.
+For the full version on your computer, run a small local server in this
+folder, for example:  npx serve .  or the "Live Server" extension in VS Code.
 
 EDITING
 Text and prices are in js/app.js (search for the text you want to change).
