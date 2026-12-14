@@ -3,3 +3,4 @@ dist
 .DS_Store
 share
 dist-single
+dist-html
