@@ -31,6 +31,104 @@ const HTACCESS = `DirectoryIndex index.html
 </IfModule>
 `;
 
+const CHECK_HTML = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Bullet Showcase: file check</title>
+    <link rel="stylesheet" href="css/check.css" />
+    <script defer src="js/check.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>File check</h1>
+      <p>Tests every file the site needs, from this server. Red rows say what went wrong.</p>
+      <p class="summary" data-summary>Checking…</p>
+      <table>
+        <thead><tr><th>File</th><th>Result</th><th>Status</th><th>Type the server sends</th><th>Size</th><th></th></tr></thead>
+        <tbody data-rows></tbody>
+      </table>
+      <p><a href="index.html">← Back to the site</a></p>
+    </main>
+  </body>
+</html>
+`;
+
+const CHECK_CSS = `body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #f4f1ec; color: #1a1714; }
+main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 60px; }
+h1 { margin: 0 0 4px; color: #7a1219; }
+.summary { font-weight: 700; font-size: 18px; }
+.summary.ok { color: #1d7a3a; } .summary.bad { color: #b3141c; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 8px 10px; border-bottom: 1px solid #e6e0d6; text-align: left; vertical-align: middle; }
+th { background: #1a1714; color: #fff; font-weight: 600; }
+tr.ok td:nth-child(2) { color: #1d7a3a; font-weight: 700; }
+tr.warn td:nth-child(2) { color: #a35f00; font-weight: 700; }
+tr.bad { background: #fdecec; } tr.bad td:nth-child(2) { color: #b3141c; font-weight: 700; }
+td img { height: 34px; display: block; }
+code { font-size: 13px; }
+`;
+
+const CHECK_JS = `
+const TYPES = { css: 'text/css', js: 'javascript', webp: 'image/webp', svg: 'image/svg', woff2: 'font' };
+const rows = document.querySelector('[data-rows]');
+const kb = (n) => (n ? (n / 1024).toFixed(0) + ' KB' : '–');
+
+function why(status, type, ext, decoded) {
+  if (status === 0) return 'Blocked or no response (hotlink protection, firewall or offline)';
+  if (status === 404) return 'Missing: the file is not on the server at this path (check the folder and the exact file name)';
+  if (status === 403) return 'Forbidden: check file permissions (644) and hotlink protection in cPanel';
+  if (status >= 300 && status < 400) return 'Redirected: the server sends this file somewhere else';
+  if (status !== 200) return 'Server error ' + status;
+  if (type.includes('text/html')) return 'The server sent a web page instead of the file (usually a missing file or a redirect)';
+  if (decoded === false) return 'The file arrived but the browser cannot show it (damaged upload: upload it again)';
+  if (!type.includes(TYPES[ext] || '')) return 'Loads, but with the wrong type: make sure .htaccess was uploaded';
+  return '';
+}
+
+async function check(path) {
+  const ext = path.split('.').pop();
+  const tr = document.createElement('tr');
+  rows.appendChild(tr);
+  let status = 0, type = '', size = 0, decoded = null;
+  try {
+    const r = await fetch(path + '?check=' + Date.now(), { cache: 'no-store' });
+    status = r.status;
+    type = r.headers.get('content-type') || '';
+    const blob = await r.blob();
+    size = blob.size;
+    if (ext === 'webp' || ext === 'svg') {
+      decoded = await new Promise((done) => {
+        const img = new Image();
+        img.onload = () => done(true);
+        img.onerror = () => done(false);
+        img.src = URL.createObjectURL(blob);
+      });
+    }
+  } catch (e) { status = 0; }
+  const problem = why(status, type, ext, decoded);
+  const warnOnly = problem.startsWith('Loads, but');
+  tr.className = !problem ? 'ok' : warnOnly ? 'warn' : 'bad';
+  const preview = decoded ? '<img src="' + path + '" alt="" />' : '';
+  tr.innerHTML = '<td><code>' + path + '</code></td><td>' + (problem || 'OK') + '</td><td>' + (status || '–') +
+    '</td><td><code>' + (type || '–') + '</code></td><td>' + kb(size) + '</td><td>' + preview + '</td>';
+  return !problem || warnOnly;
+}
+
+(async () => {
+  const results = [];
+  for (const f of FILES) results.push(await check(f));
+  const bad = results.filter((ok) => !ok).length;
+  const s = document.querySelector('[data-summary]');
+  s.className = 'summary ' + (bad ? 'bad' : 'ok');
+  s.textContent = bad
+    ? bad + ' of ' + FILES.length + ' files have a problem. The red rows say what to fix.'
+    : 'All ' + FILES.length + ' files load correctly from this server.';
+})();
+`;
+
 const README = `BULLET 350 SHOWCASE
 ===================
 
@@ -51,6 +149,8 @@ HOST ON CPANEL
    your main address. In File Manager > Settings, tick "Show Hidden Files"
    so you can see and move .htaccess too.
 4. Open your address in a private window (or press Ctrl+F5) to skip old cached files.
+5. Open  your-address/check.html  to test every file from your server.
+   Green means fine. Red rows name the file and say what to fix.
 
 Other hosts (Netlify Drop, GitHub Pages, Vercel) work the same: upload the folder.
 
@@ -87,6 +187,15 @@ const tidy = () => ({
       .replace(/<link rel="stylesheet" crossorigin /, '<link rel="stylesheet" ');
     writeFileSync(`${OUT}/index.html`, html);
     writeFileSync(`${OUT}/.htaccess`, HTACCESS);
+    // check.html: open it on the server to test every file the site needs
+    const needed = [
+      'css/style.css', 'js/app.js',
+      ...readdirSync(`${OUT}/fonts`).map((f) => `fonts/${f}`),
+      ...names.map((n) => `images/${n}`),
+    ];
+    writeFileSync(`${OUT}/check.html`, CHECK_HTML);
+    writeFileSync(`${OUT}/css/check.css`, CHECK_CSS);
+    writeFileSync(`${OUT}/js/check.js`, `const FILES = ${JSON.stringify(needed, null, 2)};\n${CHECK_JS}`);
     writeFileSync(`${OUT}/README.txt`, README);
   },
 });
