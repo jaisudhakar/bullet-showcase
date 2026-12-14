@@ -5,25 +5,59 @@ import { defineConfig } from 'vite';
 // css/, js/, fonts/ and images/, with readable (not minified) code. Run: npm run build:html
 const OUT = 'dist-html';
 
+// Apache / LiteSpeed (cPanel): correct file types, index page, compression and caching.
+const HTACCESS = `DirectoryIndex index.html
+
+<IfModule mod_mime.c>
+  AddType text/javascript .js .mjs
+  AddType text/css .css
+  AddType image/webp .webp
+  AddType image/svg+xml .svg
+  AddType font/woff2 .woff2
+  AddType font/woff .woff
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType text/javascript "access plus 7 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+`;
+
 const README = `BULLET 350 SHOWCASE
 ===================
 
-index.html        the page markup only
-css/style.css     all styles
-js/app.js         the site's own code (sections, animations, 3D scenes, engine sound)
-js/vendor.js      libraries: three.js, GSAP + ScrollTrigger, Lenis
-fonts/            Saira font files
-images/           all photos and the favicon
+index.html     the page markup only
+css/style.css  all styles
+js/app.js      all the code: the site's sections, animations, 3D scenes and engine
+               sound, plus the libraries it uses (three.js, GSAP, Lenis)
+fonts/         Saira font files
+images/        all photos and the favicon
+.htaccess      server settings for Apache / LiteSpeed (cPanel). It is a hidden file:
+               keep it next to index.html.
 
-HOW TO OPEN
-Upload the whole folder to any web host (Netlify Drop, GitHub Pages, Vercel,
-cPanel...). To view it on your computer, run a small local server in this folder:
+HOST ON CPANEL
+1. cPanel > File Manager > public_html (or a sub-folder for a sub-address).
+2. Upload this zip there and choose Extract.
+3. Open the extracted folder. Move everything inside it (index.html, css, js,
+   fonts, images, .htaccess) up into public_html if the site should open at
+   your main address. In File Manager > Settings, tick "Show Hidden Files"
+   so you can see and move .htaccess too.
+4. Open your address in a private window (or press Ctrl+F5) to skip old cached files.
 
-    npx serve .
+Other hosts (Netlify Drop, GitHub Pages, Vercel) work the same: upload the folder.
 
-or use the "Live Server" extension in VS Code.
-Double-clicking index.html will NOT work: browsers block JavaScript modules
-and 3D textures on pages opened straight from disk.
+ON YOUR COMPUTER
+Run a small local server in this folder, for example:  npx serve .
+or use the "Live Server" extension in VS Code. Double-clicking index.html
+opens the page, but browsers block the 3D scenes on files opened from disk.
 
 EDITING
 Text and prices are in js/app.js (search for the text you want to change).
@@ -45,6 +79,14 @@ const tidy = () => ({
       for (const n of names) text = text.split(`img/${n}`).join(`${up}images/${n}`);
       writeFileSync(`${OUT}/${f}`, text);
     }
+    // load the script the classic way, after the page is parsed
+    let html = readFileSync(`${OUT}/index.html`, 'utf8');
+    html = html
+      .replace(/<script type="module" crossorigin src="\.\/js\/app\.js"><\/script>/, '<script defer src="./js/app.js"></script>')
+      .replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
+      .replace(/<link rel="stylesheet" crossorigin /, '<link rel="stylesheet" ');
+    writeFileSync(`${OUT}/index.html`, html);
+    writeFileSync(`${OUT}/.htaccess`, HTACCESS);
     writeFileSync(`${OUT}/README.txt`, README);
   },
 });
@@ -63,9 +105,9 @@ export default defineConfig({
     chunkSizeWarningLimit: 5000,
     rollupOptions: {
       output: {
+        // a classic script (not a module): it runs on any server, whatever file type it reports for .js
+        format: 'iife',
         entryFileNames: 'js/app.js',
-        chunkFileNames: 'js/[name].js',
-        manualChunks: (id) => (id.includes('node_modules') ? 'vendor' : undefined),
         assetFileNames: (a) => {
           const n = a.names?.[0] ?? a.name ?? '';
           if (n.endsWith('.css')) return 'css/style.css';

@@ -141,7 +141,10 @@ svg { flex-shrink: 0; }
   display: grid; place-items: center;
   background: var(--ink);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  /* safety net: if the script never runs, the loader still gets out of the way */
+  animation: preloader-failsafe .5s ease 9s forwards;
 }
+@keyframes preloader-failsafe { to { opacity: 0; visibility: hidden; } }
 .preloader__inner { width: min(600px, 86vw); text-align: center; }
 .preloader__beat { width: 100%; height: 90px; overflow: visible; }
 .preloader__beat path {
